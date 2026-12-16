@@ -82,7 +82,7 @@ function P.Specs(mapID)
 		end
 	end
 	if WW.Opt("pins") and WW.Imported then -- 0.1.44: imported places that could be placed on a map
-		for _, p in ipairs(WW.Imported()) do
+		for _, p in ipairs(WW.ImportedShown and WW.ImportedShown() or WW.Imported()) do -- 0.1.49: distinct new subzones
 			if p.map == mapID and p.x and p.y then
 				list[#list + 1] = { kind = "imported", x = p.x, y = p.y, title = "Imported place: " .. Esc(p.sub or "?"),
 					lines = { (p.zone and (Esc(p.zone) .. " - ") or "") .. Esc(p.sub or "?"), string.format("%.1f, %.1f", p.x, p.y), "Added with Import." } }

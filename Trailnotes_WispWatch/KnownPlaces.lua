@@ -4,7 +4,7 @@
 --   maps    other map names this group is drawn on; no maps = never pinned.
 local ADDON, WW = ...
 
-WW.KNOWN_VERSION = 3
+WW.KNOWN_VERSION = 4 -- 0.1.49: plus 15 places shared by Mico27
 WW.Known = {
 	{ zone = "Ashenvale", places = {
 		{ n = "Bough Shadow", x = 90.11, y = 39.88 },
@@ -16,6 +16,8 @@ WW.Known = {
 		{ n = "The Ruins of Stardust", x = 35.7, y = 63.6 },
 		{ n = "The Shrine of Aessina", x = 25.4, y = 48.7 },
 		{ n = "The Zoram Strand", x = 12.2, y = 31.8 },
+		{ n = "Bathran's Haunt", x = 30.74, y = 19.64, by = { "Mico27" } }, -- 0.1.49
+		{ n = "The Ruins of Ordil'Aran", x = 29.04, y = 30.27, by = { "Mico27" } }, -- 0.1.49
 	} },
 	{ zone = "Azshara", places = {
 		{ n = "Bear's Head", x = 36.6, y = 39.9 },
@@ -32,6 +34,7 @@ WW.Known = {
 		{ n = "Bashal'Aran", x = 43.4, y = 36.7 },
 		{ n = "Ruins of Mathystra", x = 56.6, y = 21.6 },
 		{ n = "Tower of Althalaxx", x = 55.5, y = 24.6 },
+		{ n = "Grove of the Ancients", x = 43.67, y = 75.18, by = { "Mico27" } }, -- 0.1.49
 	} },
 	{ zone = "Desolace", places = {
 		{ n = "Ethel Rethor", x = 43.94, y = 34.93 },
@@ -54,13 +57,27 @@ WW.Known = {
 		{ n = "Dire Maul", x = 54.54, y = 48.31 },
 		{ n = "Ruins of Isildien", x = 59.43, y = 54.11 },
 		{ n = "The Twin Colossals", x = 48.16, y = 39.22 },
+		{ n = "Feathermoon Stronghold", x = 33.52, y = 42.85, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Oneiros", x = 50.43, y = 15.18, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Ruins of Ravenwind", x = 45.05, y = 2.31, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Ruins of Solarsal", x = 26.06, y = 47.71, by = { "Mico27" } }, -- 0.1.49
 	} },
 	{ zone = "Mount Hyjal", places = {
 		{ n = "Cradle of Tranquility", x = 39.5, y = 40.3 },
+		{ n = "Malorne's Retreat", x = 36.19, y = 75.23, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Summit of Eternity", x = 76.16, y = 37.51, by = { "Mico27" } }, -- 0.1.49
 	} },
 	{ zone = "Shen'dralas", places = {
 		{ n = "Valley of Bones", x = 20.88, y = 23.15 },
 		{ n = "Valley of Bones", x = 50.1, y = 23.9 },
+		{ n = "Bristleback Retreat", x = 71.79, y = 23.01, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Evenshade's Overlook", x = 33.44, y = 45.73, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Forlorn Gardens", x = 65.30, y = 77.92, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Magram Front", x = 63.63, y = 58.03, by = { "Mico27" } }, -- 0.1.49
+		{ n = "Outcast Hideaway", x = 31.06, y = 69.64, by = { "Mico27" } }, -- 0.1.49
+	} },
+	{ zone = "The Hinterlands", maps = { "The Hinterlands", "Hinterlands" }, places = { -- 0.1.49: new zone group
+		{ n = "Quel'Danil Lodge", x = 28.44, y = 48.24, by = { "Mico27" } },
 	} },
 	{ zone = "Teldrassil", places = {
 		{ n = "Ban'ethil Barrow Den", x = 44.4, y = 57.9 },
@@ -138,11 +155,14 @@ end
 function WW.KnownHasPin(p) return type(p.x) == "number" and type(p.y) == "number" end
 
 -- total places, and how many of them have a map pin
+-- 0.1.49: distinct places: the same zone + subzone listed twice (Dire Maul, Valley of Bones) counts once. pinned counts every
+-- entry with coordinates, since both pins stay.
 function WW.KnownCount()
-	local total, pinned = 0, 0
+	local total, pinned, seen = 0, 0, {}
 	for _, g in ipairs(WW.Known) do
 		for _, p in ipairs(g.places) do
-			total = total + 1
+			local k = (WW.PlaceKey(g.zone) or tostring(g.zone)) .. "|" .. (WW.PlaceKey(p.n) or tostring(p.n))
+			if not seen[k] then seen[k] = true; total = total + 1 end
 			if WW.KnownHasPin(p) then pinned = pinned + 1 end
 		end
 	end

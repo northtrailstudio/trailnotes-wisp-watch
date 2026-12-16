@@ -652,7 +652,7 @@ local function BuildItems(view, d)
 			if not UI.IsCollapsed(key) then for _, g in ipairs(z.subs) do items[#items + 1] = { ruin = g } end end
 		end
 		-- 0.1.44: places imported as text, kept apart from your own finds (source = "import")
-		local imp = WW.Imported and WW.Imported() or {}
+		local imp = WW.ImportedShown and WW.ImportedShown() or (WW.Imported and WW.Imported() or {}) -- 0.1.49: distinct new subzones
 		if #imp > 0 then
 			items[#items + 1] = { head = "Imported places (" .. #imp .. ")", key = "i:*" }
 			if not UI.IsCollapsed("i:*") then
@@ -748,7 +748,7 @@ local function BuildItems(view, d)
 			if #sh == 0 then items[#items + 1] = { empty = WW.Opt("receive") and "None yet. Spots other Wisp Watch players share show up here." or "Receiving is off (Options > AddOns > Trailnotes Wisp Watch)." } end
 		end
 		-- 0.1.46: imported places, between "Shared by other players" and "Ancient Wisdom received"; hidden when there are none
-		local impF = WW.Imported and WW.Imported() or {}
+		local impF = WW.ImportedShown and WW.ImportedShown() or (WW.Imported and WW.Imported() or {}) -- 0.1.49: distinct new subzones
 		if #impF > 0 then
 			items[#items + 1] = { head = "Imported places (" .. #impF .. ")", key = "f:imported", imported = true }
 			if not UI.IsCollapsed("f:imported") then
@@ -837,7 +837,7 @@ function UI.Refresh()
 			main.progressBar.fill:SetShown(v > 0)
 		end
 	end
-	main.summary:SetText(BrownBlue("Finds:", #d.log) .. "   " .. BrownBlue("Shared by others:", #sh) .. "   " .. BrownBlue("Known places:", known) .. "   " .. BrownBlue("Imported:", #(WW.Imported and WW.Imported() or {})) .. "   " .. BrownBlue("Sharing:", WW.Opt("share") and "on" or "off"))
+	main.summary:SetText(BrownBlue("Finds:", #d.log) .. "   " .. BrownBlue("Shared by others:", #sh) .. "   " .. BrownBlue("Known places:", known) .. "   " .. BrownBlue("Imported:", WW.ImportedCount and WW.ImportedCount() or #(WW.Imported and WW.Imported() or {})) .. "   " .. BrownBlue("Sharing:", WW.Opt("share") and "on" or "off"))
 	if main.viewFinds then
 		main.viewFinds:SetEnabled(view ~= "finds"); main.viewRuins:SetEnabled(view ~= "ruins")
 	end

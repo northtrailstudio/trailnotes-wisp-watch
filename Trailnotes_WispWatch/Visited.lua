@@ -64,6 +64,35 @@ local function Here(g, p, w)
 end
 WW.PlaceHere = Here
 
+
+-- 0.1.49: the wisp reacts anywhere in a subzone, so a place is its zone + subzone; coordinates do not tell places apart.
+-- Subzone names are compared with WW.PlaceKey (case-insensitive, punctuation ignored, a leading "The " ignored); zone names
+-- the same way. When one of the two places has no known zone, the subzone name alone decides.
+function WW.ZoneKey(s)
+	if type(s) ~= "string" or s == "" then return nil end
+	return WW.PlaceKey(s)
+end
+-- the zone key of a place { zone, map }: its zone name, else the name of its map
+function WW.PlaceZoneKey(o)
+	if type(o) ~= "table" then return nil end
+	local z = WW.ZoneKey(o.zone)
+	if z then return z end
+	if o.map and WW.MapName then
+		local ok, n = pcall(WW.MapName, o.map)
+		if ok and type(n) == "string" and not n:match("^map %d+$") then return WW.ZoneKey(n) end
+	end
+	return nil
+end
+-- same place? same subzone, and the same zone unless one zone is unknown
+function WW.SamePlace(a, b)
+	local ka, kb = WW.PlaceKey(a and a.sub), WW.PlaceKey(b and b.sub)
+	if not ka or ka ~= kb then return false end
+	local za, zb = WW.PlaceZoneKey(a), WW.PlaceZoneKey(b)
+	if za and zb then return za == zb end
+	return true
+end
+local function PlaceSlot(o) return (WW.PlaceZoneKey(o) or "?") .. "|" .. (WW.PlaceKey(o.sub) or "") end
+
 -- 0.1.27: is the Shen'dorei Wisp summoned right now? the choice "Only with wisp out": a known place only counts as visited
 -- while the wisp is out (flight paths still count as long as it is).
 -- C_PetJournal.GetSummonedPetGUID gives the summoned companion's journal id (a BattlePet GUID). It is the wisp when it equals the
@@ -98,26 +127,94 @@ function WW.CheckVisited(w)
 	return n
 end
 
--- visited? (remembered, or one of your own finds there)
+-- 0.1.49: old per-character visit marks. Earlier versions saved marks under older place ids: "zone|name" without coordinates,
+-- coordinates that were later changed, or older names such as "Twin Colossals / Dream Bough". Such a mark still counts when its
+-- zone and subzone are a known place's. The subzone is read from the key: the part before " / ", without trailing coordinates,
+-- compared with WW.PlaceKey ("The " ignored). Read-only: marks that match nothing are ignored and never deleted or rewritten.
+local function MarkName(name)
+	if type(name) ~= "string" then return nil end
+	name = name:match("^(.-)%s+/%s+.*$") or name
+	name = name:gsub("%s*%d+%.?%d*%s*,%s*%d+%.?%d*%s*$", "")
+	return WW.PlaceKey(name)
+end
+-- -> zone key, subzone key of a visited key, or nil
+function WW.VisitKeyPlace(key)
+	if type(key) ~= "string" then return nil end
+	local zone, rest = key:match("^([^|]+)|(.+)$")
+	if not zone then return nil end
+	local name = rest:match("^([^|]*)") or rest
+	local zk, sk = WW.ZoneKey(zone), MarkName(name)
+	if not zk or not sk then return nil end
+	return zk, sk
+end
+local function GroupZoneKeys(g)
+	local keys = {}
+	local z = WW.ZoneKey(g.zone); if z then keys[z] = true end
+	for _, name in ipairs(g.maps or {}) do local k = WW.ZoneKey(name); if k then keys[k] = true end end
+	return keys
+end
+local function PlaceNameKeys(p)
+	local keys = {}
+	for _, name in ipairs({ p.n, unpack(p.alt or {}) }) do local k = WW.PlaceKey(name); if k and not Generic(k) then keys[k] = true end end
+	return keys
+end
+-- the time of a visit mark for this place, current id or an old key with the same zone + subzone (nil when none)
+function WW.VisitMarkTime(g, p)
+	local v = WW.CharDB().visited
+	local t = v[WW.PlaceId(g.zone, p)]
+	if t then return (type(t) == "number" and t) or 0 end
+	-- the same place listed twice (Dire Maul, Valley of Bones): a mark on the other entry counts too
+	local pk = WW.PlaceKey(p.n)
+	for _, q in ipairs(g.places or {}) do
+		if q ~= p and pk and WW.PlaceKey(q.n) == pk then
+			local tq = v[WW.PlaceId(g.zone, q)]
+			if tq then return (type(tq) == "number" and tq) or 0 end
+		end
+	end
+	local zk, nk = GroupZoneKeys(g), PlaceNameKeys(p)
+	local best
+	for key, tv in pairs(v) do
+		local kz, ks = WW.VisitKeyPlace(key)
+		if kz and zk[kz] and nk[ks] then
+			local n = (type(tv) == "number" and tv) or 0
+			if not best or n < best then best = n end
+		end
+	end
+	return best
+end
+
+-- visited? (remembered, an old mark for the same zone + subzone, or one of your own finds there)
 function WW.PlaceVisited(g, p)
-	if WW.CharDB().visited[WW.PlaceId(g.zone, p)] then return true end
+	if WW.VisitMarkTime(g, p) ~= nil then return true end
 	if WW.KnownFound and WW.KnownFound(g, p) then return true end
 	return false
 end
+
+-- 0.1.49: distinct bundled places: the same zone + subzone listed twice (Dire Maul in Feralas, Valley of Bones in Shen'dralas)
+-- is one place in every count. Both map pins stay.
+local function DistinctKey(g, p) return (WW.ZoneKey(g.zone) or tostring(g.zone)) .. "|" .. (WW.PlaceKey(p.n) or tostring(p.n)) end
 
 -- -> visited, total, and the unvisited places in the character's current zone { { zone, n } }
 function WW.VisitProgress()
 	local visited, total, here = 0, 0, {}
 	local w = (WW.Where and WW.Where()) or {}
 	local zk = WW.SubKey(w.zone)
+	local order, byKey = {}, {}
 	for _, g in ipairs(WW.Known or {}) do
 		local inZone = false
 		for _, name in ipairs(g.maps or { g.zone }) do if zk and WW.SubKey(name) == zk then inZone = true end end
 		for _, p in ipairs(g.places) do
-			total = total + 1
-			if WW.PlaceVisited(g, p) then visited = visited + 1
-			elseif inZone then here[#here + 1] = { zone = g.zone, n = p.n } end
+			local k = DistinctKey(g, p)
+			local d = byKey[k]
+			if not d then d = { visited = false, inZone = inZone, zone = g.zone, n = p.n }; byKey[k] = d; order[#order + 1] = d
+			elseif inZone then d.inZone = true end
+			if not d.visited and WW.PlaceVisited(g, p) then d.visited = true end
 		end
+	end
+	for _, d in ipairs(order) do
+		total = total + 1
+		if d.visited then visited = visited + 1
+		elseif d.inZone then here[#here + 1] = { zone = d.zone, n = d.n } end
 	end
 	return visited, total, here
 end
@@ -137,8 +234,9 @@ end
 function WW.PlaceVisitInfo(zone, n)
 	local g, p = WW.KnownOriginal(zone, n)
 	if not p or not WW.PlaceVisited(g, p) then return false end
-	local t = WW.CharDB().visited[WW.PlaceId(zone, p)]
+	local t = WW.VisitMarkTime(g, p)
 	if type(t) == "number" and t > 0 then return true, t, false end
+	if t ~= nil then return true, nil, false end
 	return true, nil, true
 end
 
@@ -147,20 +245,24 @@ function WW.VisitedText(zone, n)
 	local visited, t, byFind = WW.PlaceVisitInfo(zone, n)
 	if not visited then return nil end
 	if t then return "Visited " .. WW.Stamp(t) end
+	if not byFind then return "Visited" end
 	return "Visited (your find here)"
 end
 
 -- visited / total of the bundled places in one zone group
 function WW.ZoneVisitProgress(zone)
-	local visited, total = 0, 0
+	local visited, total, seen = 0, 0, {}
 	for _, g in ipairs(WW.Known or {}) do
 		if g.zone == zone then
 			for _, p in ipairs(g.places) do
-				total = total + 1
-				if WW.PlaceVisited(g, p) then visited = visited + 1 end
+				local k = DistinctKey(g, p) -- 0.1.49: a place listed twice counts once
+				local d = seen[k]
+				if not d then d = { visited = false }; seen[k] = d; total = total + 1 end
+				if not d.visited and WW.PlaceVisited(g, p) then d.visited = true end
 			end
 		end
 	end
+	for _, d in pairs(seen) do if d.visited then visited = visited + 1 end end
 	return visited, total
 end
 
@@ -376,13 +478,11 @@ function WW.ExistingPlaces()
 	return out
 end
 
+-- 0.1.49: a place is a duplicate when the same zone + subzone is already listed, whatever the distance (was: same subzone
+-- within WW.IMPORT_NEAR map units). A place without a zone matches on the subzone alone.
 local function IsDup(p, existing)
-	local k = NameKey(p.sub)
 	for _, o in ipairs(existing) do
-		if NameKey(o.sub) == k then
-			if not (p.x and p.y) or not (o.x and o.y) then return true end -- a name-only place stands for the whole subzone
-			if WW.Dist(p.x, p.y, o.x, o.y) <= WW.IMPORT_NEAR then return true end
-		end
+		if WW.SamePlace(p, o) then return true end
 	end
 	return false
 end
@@ -466,6 +566,38 @@ function WW.ImportSummary(added, skipped, skippedLines)
 	if n > WW.IMPORT_SKIP_LINES then WW.Print("%s", LABEL .. "and " .. (n - WW.IMPORT_SKIP_LINES) .. " more skipped lines.|r") end
 end
 
+-- 0.1.49: the imported places that count and show: the first entry per zone + subzone, without entries whose zone + subzone is
+-- already a known place, one of your own finds or a shared spot. Read-only: the stored list TrailnotesWispWatchDB.imported is never
+-- changed here, so places imported by 0.1.48 as duplicates (further away, same subzone) simply stop counting and showing.
+function WW.ImportedShown()
+	local base = {}
+	local d = WW.DB()
+	for _, e in ipairs(d.log or {}) do
+		if not e.test and e.sub then base[#base + 1] = { sub = e.sub, zone = e.zone, map = e.map } end
+	end
+	if WW.Share and WW.Share.List then
+		local ok, list = pcall(WW.Share.List)
+		if ok and type(list) == "table" then
+			for _, sp in ipairs(list) do if sp.sub then base[#base + 1] = { sub = sp.sub, map = sp.map } end end
+		end
+	end
+	for _, g in ipairs(WW.Known or {}) do
+		for _, p in ipairs(g.places or {}) do
+			base[#base + 1] = { sub = p.n, zone = g.zone }
+			for _, a in ipairs(p.alt or {}) do base[#base + 1] = { sub = a, zone = g.zone } end
+		end
+	end
+	local out, kept = {}, {}
+	for _, p in ipairs(WW.Imported()) do
+		if p.sub and WW.PlaceKey(p.sub) and not IsDup(p, base) and not IsDup(p, kept) then
+			out[#out + 1] = p
+			kept[#kept + 1] = p
+		end
+	end
+	return out
+end
+function WW.ImportedCount() return #WW.ImportedShown() end
+
 function WW.RemoveImported()
 	local d = WW.DB()
 	local n = type(d.imported) == "table" and #d.imported or 0
@@ -478,19 +610,19 @@ end
 -- so a name-only entry never hides the position of the same subzone.
 function WW.PlacesExportText()
 	local out, seen, all = {}, {}, {}
-	local function Collect(sub, x, y)
+	local function Collect(sub, x, y, zone, map) -- 0.1.49: zone and map, for the zone + subzone duplicate check
 		if type(sub) ~= "string" or Trim(sub) == "" then return end
 		local hasXY = type(x) == "number" and type(y) == "number"
-		all[#all + 1] = { sub = Trim(sub), x = hasXY and x or nil, y = hasXY and y or nil }
+		all[#all + 1] = { sub = Trim(sub), x = hasXY and x or nil, y = hasXY and y or nil, zone = zone, map = map }
 	end
-	for _, g in ipairs(WW.Known or {}) do for _, p in ipairs(g.places or {}) do Collect(p.n, p.x, p.y) end end
+	for _, g in ipairs(WW.Known or {}) do for _, p in ipairs(g.places or {}) do Collect(p.n, p.x, p.y, g.zone) end end
 	local log = WW.DB().log or {}
-	for i = #log, 1, -1 do local e = log[i]; if not e.test then Collect(e.sub, e.x, e.y) end end
+	for i = #log, 1, -1 do local e = log[i]; if not e.test then Collect(e.sub, e.x, e.y, e.zone, e.map) end end
 	if WW.Share and WW.Share.List then
 		local ok, list = pcall(WW.Share.List)
-		if ok and type(list) == "table" then for _, s in ipairs(list) do Collect(s.sub, s.x, s.y) end end
+		if ok and type(list) == "table" then for _, sp in ipairs(list) do Collect(sp.sub, sp.x, sp.y, nil, sp.map) end end
 	end
-	for _, p in ipairs(WW.Imported()) do Collect(p.sub, p.x, p.y) end
+	for _, p in ipairs(WW.Imported()) do Collect(p.sub, p.x, p.y, p.zone, p.map) end
 	for _, pass in ipairs({ true, false }) do
 		for _, p in ipairs(all) do
 			if ((p.x ~= nil) == pass) and not IsDup(p, seen) then

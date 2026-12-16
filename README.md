@@ -14,7 +14,7 @@ The Shen'dorei Wisp gives you Ancient Wisdom, but it is hard to tell where it ha
 - **Optional sharing.** Spots can be shared with other Wisp Watch players through a hidden addon channel, your guild and your group. Shared spots show in a different colour and are marked unconfirmed until you trigger it there yourself. It is on by default and can be turned off in Options > AddOns > Trailnotes Wisp Watch (Share my spots / Receive shared spots / Show shared spots on map). Nothing is ever written to visible chat, and only the map, position, spell id and subzone name are sent (players who receive a spot see your character name as its finder).
 - **Stays in sync (0.1.9).** About every 15 minutes the addon sends a tiny digest of the spots it knows. A player who holds spots you are missing whispers you just those, never the same spot twice, and never in combat or inside an instance. Spots from other players are passed on too, always together with the player who originally found them, so the list of finders stays honest; they stay unconfirmed until the wisp reacts for you there. Your own finds go out under your name, the built-in known places are never sent or shared, and a spot that comes back to you as your own is recognised and ignored. An optional chat line (off by default) sums up a batch: "Wisp Watch: 4 new spots from other players".
 - **Reminder when the wisp is not summoned (0.1.9, click to summon in 0.1.10).** After a death, a dismount or zoning, you get one message in the style of the alert and a sound (ready check). Since 0.1.10 it is a small movable box, "Your Shen'dorei Wisp is not summoned. Click to summon", that stays until the wisp is summoned or you close it with the X or Esc. Click it to summon the wisp; if that is not possible, a note says how to summon it by hand. The box hides in combat and comes back afterwards if the wisp is still missing, and the reminder stays quiet wherever you cannot summon. On by default; the message and the sound each have a checkbox.
-- **Known places.** 42 places where the wisp reacts, collected in game through Wisp Watch, come built in and are listed in the Places view by zone ("Known places"), apart from your own finds. Each one has a map position and shows as an amber pin ("Reported by Wisp Watch"). Pins can be switched off with `/ww known`.
+- **Known places.** 55 places where the wisp reacts, collected in game through Wisp Watch, come built in and are listed in the Places view by zone ("Known places"), apart from your own finds. Each one has a map position and shows as an amber pin ("Reported by Wisp Watch"). Pins can be switched off with `/ww known`.
 - **Your own list starts empty.** Your finds and the spots other players share are never bundled; the known places are read-only and are never shared.
 - **Standalone.** Needs no other addon. It does the whole job itself (alert, log, pins, sharing); if Trailnotes Tourguide is installed too, Tourguide's own wisp watch stays silent so you get one alert.
 
@@ -44,7 +44,7 @@ A round button on the minimap: left-click opens the wisp log, right-click opens 
 - Windows have a padlock (Esc lock), minimise, and optional fade.
 
 ## Install
-1. Download `Trailnotes_WispWatch-0.1.48.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
+1. Download `Trailnotes_WispWatch-0.1.49.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder there.
 3. Restart the game once after installing a new addon.
 
@@ -55,3 +55,6 @@ Wisp Watch is part of the [Trailnotes](https://www.curseforge.com/wow/addons/tra
 Enjoying Wisp Watch? Support it on [Ko-fi](https://ko-fi.com/northtrailstudio).
 
 Made by Northtrail Studio. Questions and bugs: https://discord.gg/t7HJtqAMc
+
+## Credits
+- Thanks to Mico27 for sharing 15 wisp places.
