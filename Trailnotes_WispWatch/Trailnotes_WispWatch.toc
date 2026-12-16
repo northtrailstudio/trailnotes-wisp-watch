@@ -1,8 +1,8 @@
 ## Interface: 16001
-## Title: Trailnotes Wisp Watch 0.1.47
+## Title: Trailnotes Wisp Watch 0.1.48
 ## Notes: Alerts you and logs where your Shen'dorei Wisp reacts with Ancient Wisdom, with map pins and optional spot sharing between players. For WoW Forever only.
 ## Author: Northtrail Studio
-## Version: 0.1.47
+## Version: 0.1.48
 ## OptionalDeps: Trailnotes_Tourguide
 ## SavedVariables: TrailnotesWispWatchDB
 ## SavedVariablesPerCharacter: TrailnotesWispWatchCharDB

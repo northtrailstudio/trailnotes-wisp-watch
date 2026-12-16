@@ -267,6 +267,90 @@ function WW.ParsePlaceLine(line)
 	return { sub = line }
 end
 
+-- 0.1.48: rows from a full Wisp Watch export ("Copy as text" / /ww export), pasted by another player.
+-- Every version has written the finds as:  time | character | zone | subzone | map id | x, y | seen on | spell id | spot
+-- From 0.1.12 "Copy as text" also ends with the bundled known places:  zone | place | reported by
+-- From 0.1.25 a find seen more than once adds a tenth column:  found Nx, last <time>
+-- Columns are found from the export's own header line ("-- time | character | ...") when it is there, otherwise the layout
+-- is recognised from the row itself. The character name and the times are never read into a place and never shown.
+local FINDS_HEADER = { time = "time", character = "character", zone = "zone", subzone = "subzone", ["map id"] = "map", ["x, y"] = "xy", xy = "xy" }
+local KNOWN_HEADER = { zone = "zone", place = "place", ["reported by"] = "by" }
+
+local function SplitCols(line)
+	local cols = {}
+	for c in (line .. "|"):gmatch("(.-)|") do cols[#cols + 1] = Trim(c) end
+	return cols
+end
+
+local function HeaderKind(line)
+	local body = Trim((line:gsub("^%s*%-%-+%s*", "")))
+	if not body:find("|", 1, true) then return nil end
+	local cols = SplitCols(body)
+	local map, known = {}, {}
+	for i, c in ipairs(cols) do
+		local k = c:lower():gsub("%s+", " ")
+		if FINDS_HEADER[k] and not map[FINDS_HEADER[k]] then map[FINDS_HEADER[k]] = i end
+		if KNOWN_HEADER[k] and not known[KNOWN_HEADER[k]] then known[KNOWN_HEADER[k]] = i end
+	end
+	if map.time and map.subzone and map.xy then map.kind = "finds"; map.n = #cols; return map end
+	if known.zone and known.place and known.by then known.kind = "known"; known.n = #cols; return known end
+	return false -- a "--" line with pipes that is not an export header
+end
+
+local function IsStamp(s) return type(s) == "string" and (s:match("^%d%d%d%d%-%d%d%-%d%d %d%d:%d%d") ~= nil or s == "?") end
+
+-- coords column -> x, y or nil (no position), or nil, reason
+local function ParseXY(s)
+	s = Trim(s)
+	if s == "" or s == "-" or s:lower() == "no map point" then return nil, nil, nil end
+	local xs, ys = s:match("^(%-?%d+%.?%d*)%s*,%s*(%-?%d+%.?%d*)$")
+	if not xs then xs, ys = s:match("^(%-?%d+%.?%d*)%s+(%-?%d+%.?%d*)$") end
+	if not xs or xs:match("^%-?%.") or ys:match("^%-?%.") then return nil, nil, "junk" end
+	local x, y = tonumber(xs), tonumber(ys)
+	if not x or not y then return nil, nil, "junk" end
+	if x < 0 or x > 100 or y < 0 or y > 100 then return nil, nil, "range" end
+	return x, y, nil
+end
+
+local function ShownSub(sub)
+	sub = Trim(sub)
+	if sub == "" or sub == "-" or sub == "?" then return "export row" end
+	return sub
+end
+
+-- an export row -> place { sub, x, y, zone, map } or nil, reason, shown text (never the character or the time)
+-- ctx holds the header maps seen so far in this import: ctx.finds, ctx.known
+local function ParseExportRow(line, ctx)
+	local cols = SplitCols(line)
+	local lay
+	local f = ctx.finds
+	if f and #cols >= 6 and IsStamp(cols[f.time]) and cols[f.subzone] then lay = f end
+	if not lay and IsStamp(cols[1]) and #cols >= 6 then
+		lay = { time = 1, character = 2, zone = 3, subzone = 4, map = 5, xy = 6, kind = "finds" }
+	end
+	if lay then
+		local sub = Trim(cols[lay.subzone] or "")
+		local shown = ShownSub(sub)
+		if sub == "" or sub == "-" or sub == "?" then return nil, "nosub", shown end
+		local x, y, why = ParseXY(cols[lay.xy] or "")
+		if why then return nil, why, shown end
+		local zone = lay.zone and Trim(cols[lay.zone] or "") or ""
+		if zone == "" or zone == "?" or zone == "-" then zone = nil end
+		local map = lay.map and tonumber(cols[lay.map] or "") or nil
+		return { sub = sub, x = x, y = y, zone = zone, map = map, export = true }, nil, shown
+	end
+	local k = ctx.known
+	if (k and #cols == k.n) or (not k and #cols == 3) then
+		k = k or { zone = 1, place = 2, by = 3 }
+		local sub = Trim(cols[k.place] or "")
+		local zone = Trim(cols[k.zone] or "")
+		if sub == "" then return nil, "junk", "export row" end
+		if zone == "" or zone == "?" then zone = nil end
+		return { sub = sub, zone = zone, export = true }, nil, ShownSub(sub)
+	end
+	return nil, "junk", "export row"
+end
+
 -- every place the addon already has, for the duplicate check: { sub, x, y, map, zone }
 function WW.ExistingPlaces()
 	local out = {}
@@ -316,29 +400,49 @@ local function Locate(sub, existing)
 end
 
 -- text -> added, skipped, skippedLines { { line, why } }
+-- 0.1.48: plain place lines as before, and rows of a full Wisp Watch export (detected automatically, no toggle). Mixed input works.
 function WW.ImportPlaces(text)
 	local added, skipped, skippedLines = 0, 0, {}
 	local names = WW.AreaNames()
 	local existing = WW.ExistingPlaces()
 	local imported = WW.Imported()
+	local ctx = {} -- export headers seen so far
 	for raw in (tostring(text or "") .. "\n"):gmatch("([^\r\n]*)\r?\n") do
-		local p, why = WW.ParsePlaceLine(raw)
+		local line = Trim(raw)
+		local p, why, shown
+		if line:match("^%-%-") then
+			local h = HeaderKind(line)
+			if h then ctx[h.kind] = h end
+			why = "empty"
+		elseif line:find("|", 1, true) then
+			p, why, shown = ParseExportRow(line, ctx)
+		else
+			p, why = WW.ParsePlaceLine(raw)
+		end
 		if not p then
 			if why ~= "empty" then
 				skipped = skipped + 1
-				skippedLines[#skippedLines + 1] = { line = Trim(raw), why = (why == "range") and "coordinates outside 0 to 100" or "not a place line" }
+				local reason = "not a place line"
+				if why == "range" then reason = "coordinates outside 0 to 100" elseif why == "nosub" then reason = "no subzone" end
+				skippedLines[#skippedLines + 1] = { line = shown or line, why = reason }
 			end
 		else
 			local k = NameKey(p.sub)
 			local known = k and names[k]
 			if not known then
 				skipped = skipped + 1
-				skippedLines[#skippedLines + 1] = { line = Trim(raw), why = "unknown subzone" }
+				skippedLines[#skippedLines + 1] = { line = shown or line, why = "unknown subzone" }
 			elseif IsDup(p, existing) then
 				skipped = skipped + 1
-				skippedLines[#skippedLines + 1] = { line = Trim(raw), why = "already listed" }
+				skippedLines[#skippedLines + 1] = { line = shown or line, why = "already listed" }
 			else
 				local zone, map = Locate(known, existing)
+				if p.export then
+					-- 0.1.48: the export's own map id, else the map of its zone, else what the addon already knows
+					local xmap = p.map
+					if not xmap and p.zone and WW.MapForZone then local okm, m = pcall(WW.MapForZone, p.zone); if okm then xmap = m end end
+					if xmap or p.zone then map = xmap or map; zone = p.zone or zone end
+				end
 				local e = { sub = known, x = p.x, y = p.y, zone = zone, map = map, source = "import", t = WW.Epoch() }
 				imported[#imported + 1] = e
 				existing[#existing + 1] = { sub = known, x = p.x, y = p.y, zone = zone, map = map }

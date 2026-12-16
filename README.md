@@ -21,6 +21,7 @@ The Shen'dorei Wisp gives you Ancient Wisdom, but it is hard to tell where it ha
 ## Import and export places (new in 0.1.44)
 Share places with friends as plain text.
 - **Import.** Click **Import** in the window (or type `/ww import`) and paste places into the box, one place per line.
+- **Full exports (new in 0.1.48).** You can also paste a full Wisp Watch export from another player, copied with "Copy as text" or `/ww export`. The format is detected automatically, and plain place lines keep working, also mixed with export rows. Only the places are taken from an export, never character names or times.
 - **Format.** Each line is a subzone, optionally followed by coordinates, written as `45.2, 61.8` or `45.2 61.8`. A subzone on its own means somewhere in that subzone.
 - **Only known subzones are accepted.** Lines with unknown subzones, nonsense, coordinates outside 0 to 100 and duplicates are skipped. Chat tells you how many were added and skipped: "Added X, skipped Y".
 - **Listed separately.** Imported places show under "Imported places" in the Finds and Places views and get light-blue map pins. **Remove imported** deletes only the imported places, after a confirmation.
@@ -43,7 +44,7 @@ A round button on the minimap: left-click opens the wisp log, right-click opens 
 - Windows have a padlock (Esc lock), minimise, and optional fade.
 
 ## Install
-1. Download `Trailnotes_WispWatch-0.1.47.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
+1. Download `Trailnotes_WispWatch-0.1.48.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder there.
 3. Restart the game once after installing a new addon.
 

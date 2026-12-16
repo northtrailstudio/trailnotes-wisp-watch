@@ -1265,8 +1265,8 @@ end
 function UI.ShowPlacesImport()
 	if not UI.placesImport then
 		local f = PlacesDialog("TrailnotesWispWatchPlacesImport", "Wisp Watch: import places",
-			"Paste one place per line: subzone, optionally followed by coordinates (45.2, 61.8 or 45.2 61.8). Only known subzones are accepted.")
-		f.hint:SetHeight(30)
+			"Paste place lines (subzone, optionally with coordinates 45.2, 61.8 or 45.2 61.8) or a full Wisp Watch export (Copy as text). Only known subzones are accepted.")
+		f.hint:SetHeight(30) -- 0.1.48: room for two lines
 		f.go = W.Button(f, "Import", 110, 24, function() UI.DoPlacesImport() end, "Import", "Adds the places in the box. Lines that are not a known subzone, have bad coordinates, or are already listed are skipped.")
 		f.go:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -6, 18)
 		f.cancel = W.Button(f, "Cancel", 110, 24, function() f:Hide() end, "Cancel", "Closes the box. Nothing is imported.")

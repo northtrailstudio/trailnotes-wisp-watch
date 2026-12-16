@@ -1,5 +1,10 @@
 # Trailnotes Wisp Watch: changelog
 
+## 0.1.48
+- New: the Import box also accepts a full Wisp Watch export, as copied with "Copy as text" or /ww export and pasted by another player. The format is detected automatically, there is no toggle, and plain place lines keep working as before, also mixed with export rows. Every export the addon has written is read: the finds rows "time | character | zone | subzone | map id | x, y | seen on | spell id | spot" (all versions, with or without the extra "found Nx, last ..." column from 0.1.25), and the "zone | place | reported by" list of bundled known places at the end of "Copy as text" (from 0.1.12), which comes in without coordinates. Columns are found from the export's header line when it is included, otherwise from the known layout. Lines starting with -- and blank lines are skipped; rows with no subzone, an unknown subzone, coordinates outside 0 to 100 or nonsense are skipped. The subzone is checked against the game client's area names exactly as for place lines, and duplicates are skipped. The character name and the times from an export are never stored or shown; only the place is saved, with source = "import". Chat still prints "Added X, skipped Y"; a skipped export row is listed by its subzone only.
+- Changed: the instruction above the Import box now says it accepts place lines or a full Wisp Watch export. The grey example column on the right is unchanged.
+- A /reload is enough.
+
 ## 0.1.47
 - Changed: the Import window shows the example as a grey column to the right of the box, top-aligned with it: "Example:" with Everlook 52.3, 40.1 / Astranaar 35.0 48.2 / Nighthaven on separate lines under it, one place per line as they would be pasted.
 - Changed: the text box in the Import and Export windows is narrower, about 40 characters plus the scrollbar, and sits on the left. The instruction text stays across the top. Import and Cancel stay centred under the window.

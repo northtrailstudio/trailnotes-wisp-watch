@@ -5,7 +5,7 @@ WW = WW or {}
 
 WW.NAME = "Trailnotes Wisp Watch"
 WW.SHORT = "Wisp Watch"
-WW.VERSION = "0.1.47"
+WW.VERSION = "0.1.48"
 WW.LABEL = "|cffd4a84a" -- Trailnotes brown (labels)
 WW.VALUE = "|cff99bfff" -- light blue (values / info)
 WW.SHARED = "|cffc08cff" -- violet: spots shared by other players
