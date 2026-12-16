@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: Trailnotes Wisp Watch 0.1.47
+## Notes: Alerts you and logs where your Shen'dorei Wisp reacts with Ancient Wisdom, with map pins and optional spot sharing between players. For WoW Forever only.
+## Author: Northtrail Studio
+## Version: 0.1.47
+## OptionalDeps: Trailnotes_Tourguide
+## SavedVariables: TrailnotesWispWatchDB
+## SavedVariablesPerCharacter: TrailnotesWispWatchCharDB
+## IconTexture: Interface\AddOns\Trailnotes_WispWatch\Media\WispWatch
+## X-License: All Rights Reserved (see LICENSE.txt)
+## X-Website: https://discord.gg/t7HJtqAMc
+## Category: Miscellaneous
+# CurseForge project id stamped Dec 11, 2026 (project created, pending moderation).
+## X-Curse-Project-ID: 1866468
+# X-Wago-ID: xxxxxxxx
+
+Util.lua
+Widgets.lua
+Core.lua
+Share.lua
+Ruins.lua
+KnownPlaces.lua
+Visited.lua
+Versions.lua
+Ruleset.lua
+Wisdom.lua
+Pins.lua
+UI.lua

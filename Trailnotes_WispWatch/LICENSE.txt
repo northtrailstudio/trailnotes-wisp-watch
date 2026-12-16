@@ -1,0 +1,17 @@
+Trailnotes Wisp Watch - All Rights Reserved
+
+Copyright (c) 2026 Northtrail Studio. All rights reserved.
+
+This add-on (its code, text and layouts) may be downloaded and used for
+personal play in World of Warcraft. You may not copy, modify, re-upload,
+redistribute or sell it, in whole or in part, without written permission from
+the author.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+World of Warcraft is a trademark of Blizzard Entertainment, Inc. Trailnotes
+Wisp Watch is not made or endorsed by Blizzard.
