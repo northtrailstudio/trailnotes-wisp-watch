@@ -44,7 +44,7 @@ A round button on the minimap: left-click opens the wisp log, right-click opens 
 - Windows have a padlock (Esc lock), minimise, and optional fade.
 
 ## Install
-1. Download `Trailnotes_WispWatch-0.1.49.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
+1. Download `Trailnotes_WispWatch-0.1.50.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder there.
 3. Restart the game once after installing a new addon.
 

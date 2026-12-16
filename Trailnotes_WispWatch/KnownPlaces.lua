@@ -155,18 +155,27 @@ end
 function WW.KnownHasPin(p) return type(p.x) == "number" and type(p.y) == "number" end
 
 -- total places, and how many of them have a map pin
--- 0.1.49: distinct places: the same zone + subzone listed twice (Dire Maul, Valley of Bones) counts once. pinned counts every
--- entry with coordinates, since both pins stay.
+-- 0.1.49: distinct places: the same zone + subzone listed twice (Dire Maul, Valley of Bones) counts once.
+-- 0.1.50: pinned counts distinct places too: a place counts as pinned when any of its entries has coordinates.
 function WW.KnownCount()
-	local total, pinned, seen = 0, 0, {}
+	local total, pinned, seen, pinSeen = 0, 0, {}, {}
 	for _, g in ipairs(WW.Known) do
 		for _, p in ipairs(g.places) do
 			local k = (WW.PlaceKey(g.zone) or tostring(g.zone)) .. "|" .. (WW.PlaceKey(p.n) or tostring(p.n))
 			if not seen[k] then seen[k] = true; total = total + 1 end
-			if WW.KnownHasPin(p) then pinned = pinned + 1 end
+			if WW.KnownHasPin(p) and not pinSeen[k] then pinSeen[k] = true; pinned = pinned + 1 end
 		end
 	end
 	return total, pinned
+end
+
+-- 0.1.50: the note under "Known places" in the Places view. Every number is computed from WW.Known at runtime.
+function WW.KnownPlacesNote()
+	local total, pinned = WW.KnownCount()
+	local pins
+	if total > 0 and pinned >= total then pins = "All " .. total .. " have a map pin (amber)."
+	else pins = pinned .. " have a map pin (amber); the rest are listed by name only." end
+	return "Known places, collected in game through Wisp Watch and bundled with the addon. " .. pins .. " Your own finds are shown in green as Your find."
 end
 
 -- did one of YOUR finds happen at this place? (same zone name and the same subzone name; zone groups with no map of their own

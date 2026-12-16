@@ -668,7 +668,7 @@ local function BuildItems(view, d)
 		items[#items + 1] = { head = "Known places (" .. (vAll and (vAll .. "/") or "") .. total .. ")", known = true, key = "k:*",
 			allDone = (vAll ~= nil and tAll ~= nil and tAll > 0 and vAll >= tAll) or nil } -- 0.1.29: green count when all are visited
 		if not UI.IsCollapsed("k:*") then
-			items[#items + 1] = { empty = "Known places, collected in game through Wisp Watch and bundled with the addon. " .. pinned .. " have a map pin (amber); the rest are listed by name only. Your own finds are shown in green as Your find." }
+			items[#items + 1] = { empty = WW.KnownPlacesNote and WW.KnownPlacesNote() or ("Known places, collected in game through Wisp Watch and bundled with the addon. " .. pinned .. " have a map pin (amber); the rest are listed by name only. Your own finds are shown in green as Your find.") } -- 0.1.50: numbers computed from WW.Known
 			for _, g in ipairs(known) do
 				local key = "k:" .. g.zone
 				local zv, zt = 0, 0

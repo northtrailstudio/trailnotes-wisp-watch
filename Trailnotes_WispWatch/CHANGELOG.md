@@ -1,5 +1,9 @@
 # Trailnotes Wisp Watch: changelog
 
+## 0.1.50
+- Fixed: in the Places view, the note under "Known places" said "57 have a map pin (amber); the rest are listed by name only." The 57 counted entries, including Dire Maul and Valley of Bones twice, and every known place has a pin. The note now counts distinct places, the same way as the totals, and every number in it is computed from the bundled list when the view is drawn. When every place has a pin it says "All 55 have a map pin (amber)."; otherwise "N have a map pin (amber); the rest are listed by name only." The rest of the text and the font are unchanged.
+- A /reload is enough.
+
 ## 0.1.49
 - New: 15 more known places, shared by Mico27, are bundled with the addon, each credited to Mico27: Ashenvale: Bathran's Haunt, The Ruins of Ordil'Aran; Darkshore: Grove of the Ancients; Feralas: Feathermoon Stronghold, Oneiros, Ruins of Ravenwind, Ruins of Solarsal; The Hinterlands: Quel'Danil Lodge (a new zone group, with its map pin); Mount Hyjal: Malorne's Retreat, Summit of Eternity; Shen'dralas: Bristleback Retreat, Evenshade's Overlook, Forlorn Gardens, Magram Front, Outcast Hideaway. The bundled list now has 55 distinct known places.
 - Thanks to Mico27 for sharing 15 wisp places.
