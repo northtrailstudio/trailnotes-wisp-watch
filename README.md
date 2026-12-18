@@ -48,7 +48,7 @@ A round button on the minimap: left-click opens the wisp log, right-click opens 
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder there.
 3. Restart the game once after installing a new addon.
 
-CurseForge page: [Trailnotes Wisp Watch on CurseForge](https://www.curseforge.com/wow/addons/trailnotes-wisp-watch)
+CurseForge page: [Wisp Watch by Trailnotes on CurseForge](https://www.curseforge.com/wow/addons/trailnotes-wispwatch)
 
 Wisp Watch is part of the [Trailnotes](https://www.curseforge.com/wow/addons/trailnotes) addons by Northtrail Studio. Trailnotes was made for WoW Forever, and it also works in WoW Classic Era (including Season of Discovery).
 
