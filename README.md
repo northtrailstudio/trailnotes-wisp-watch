@@ -1,5 +1,8 @@
 # Trailnotes Wisp Watch
 
+> **Get the latest build on [Wisp Watch by Trailnotes on CurseForge](https://www.curseforge.com/wow/addons/trailnotes-wispwatch).**
+> GitHub builds have been retired. This page is kept for reference and for old links.
+
 **Made for WoW Forever only.** The Shen'dorei Wisp secret exists only in WoW Forever, so Wisp Watch works only there.
 
 The Shen'dorei Wisp gives you Ancient Wisdom, but it is hard to tell where it happens. Wisp Watch notices the moment it does, tells you, and remembers the place.
@@ -44,11 +47,7 @@ A round button on the minimap: left-click opens the wisp log, right-click opens 
 - Windows have a padlock (Esc lock), minimise, and optional fade.
 
 ## Install
-1. Download `Trailnotes_WispWatch-0.1.50.zip` from the [Releases](https://github.com/northtrailstudio/trailnotes-wisp-watch/releases) page.
-2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder there.
-3. Restart the game once after installing a new addon.
-
-CurseForge page: [Wisp Watch by Trailnotes on CurseForge](https://www.curseforge.com/wow/addons/trailnotes-wispwatch)
+Install Wisp Watch from [Wisp Watch by Trailnotes on CurseForge](https://www.curseforge.com/wow/addons/trailnotes-wispwatch), with the CurseForge app or by downloading the file there and extracting it into `World of Warcraft\_forever_\Interface\AddOns`, so you get a `Trailnotes_WispWatch` folder. Restart the game once after installing a new addon.
 
 Wisp Watch is part of the [Trailnotes](https://www.curseforge.com/wow/addons/trailnotes) addons by Northtrail Studio. Trailnotes was made for WoW Forever, and it also works in WoW Classic Era (including Season of Discovery).
 
